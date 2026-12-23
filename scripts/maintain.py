@@ -40,6 +40,9 @@ def build_env():
 
 
 def validate(candidate, env):
+    # Candidate clones omit gitignored .runtime/. pytest creates --basetemp with
+    # mkdir(parents=False), so the parent directory must exist before the suite.
+    (Path(candidate) / '.runtime').mkdir(parents=True, exist_ok=True)
     commands = [
         [UV, 'sync', '--frozen', '--python', '3.12'],
         [UV, 'run', '--frozen', 'pytest', 'tests/', '-q', '--ignore=tests/e2e', '--basetemp=.runtime/pytest-temp'],
